@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>m365-licence-audit — idle Microsoft 365 licences</title>
+  <meta name="description" content="Read-only PowerShell report of Microsoft 365 users who still hold a licence on a disabled account, with no interactive sign-in, or past the idle window you set.">
+  <link rel="canonical" href="https://atanderg.github.io/">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1220">
+  <meta property="og:title" content="m365-licence-audit — idle Microsoft 365 licences">
+  <meta property="og:description" content="Read-only PowerShell report of Microsoft 365 users who still hold a licence on a disabled account, with no interactive sign-in, or past the idle window you set.">
+  <meta property="og:url" content="https://atanderg.github.io/">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.className = "js";</script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <p class="kicker">Microsoft 365 · read-only report</p>
+      <h1 id="content" tabindex="-1">m365-licence-audit</h1>
+      <p class="lede">A read-only report of Microsoft 365 users who still hold a licence when the account is disabled, when Microsoft Graph has no interactive sign-in time for them, or when that sign-in is older than the window you choose.</p>
+      <ul class="facts">
+        <li><strong>Read-only.</strong> No licence is added or removed, and no account is changed.</li>
+        <li><strong>60 days,</strong> unless you pass <code>-IdleDays</code>.</li>
+        <li><strong>One row per user.</strong> Every part number is listed in <code>Skus</code>.</li>
+      </ul>
+    </div>
+  </header>
+  <div class="shell">
+    <nav class="contents" aria-label="On this page">
+      <p class="contents-label">On this page</p>
+      <ul>
+        <li><a href="#report"><span>01</span> What the report includes</a></li>
+        <li><a href="#columns"><span>02</span> Columns</a></li>
+        <li><a href="#requirements"><span>03</span> Requirements</a></li>
+        <li><a href="#script"><span>04</span> Script</a></li>
+        <li><a href="#why-idle"><span>05</span> Why licences go idle</a></li>
+        <li><a href="#monthly"><span>06</span> Monthly review</a></li>
+        <li><a href="#reading-results"><span>07</span> Reading the results safely</a></li>
+        <li><a href="#further-reading"><span>08</span> Further reading</a></li>
+      </ul>
+    </nav>
+    <main>
+      <section id="report">
+        <p class="index">01 — Report</p>
+        <h2>What the report includes</h2>
+        <p>The script keeps a user only when they have at least one assigned licence and any of the following is true.</p>
+        <ul>
+          <li><code>AccountEnabled</code> is false. A disabled account is listed even if the last sign-in was recent.</li>
+          <li><code>LastSignInDateTime</code> is missing.</li>
+          <li><code>LastSignInDateTime</code> is earlier than the cutoff. The test is strict, so a sign-in at the exact cutoff time is left out.</li>
+        </ul>
+        <p>The cutoff is the local time when the script sets it, minus <code>IdleDays</code>. <code>IdleDays</code> defaults to 60. Enabled users whose last interactive sign-in falls inside the window are omitted.</p>
+        <p>Each result is one user, not one licence. A person with three products produces one row, and <code>Skus</code> carries all three part numbers, separated by semicolons. The objects go to the pipeline. The script does not create a file and does not remove anything.</p>
+      </section>
+
+      <section id="columns">
+        <p class="index">02 — Columns</p>
+        <h2>Columns</h2>
+        <p>Part numbers are the <code>SkuPartNumber</code> values on the tenant’s subscribed SKUs. They are not the names shown in the admin center. Microsoft’s subscribedSku sample uses <code>ENTERPRISEPREMIUM</code>, which the <a href="https://learn.microsoft.com/en-us/entra/identity/users/licensing-service-plan-reference">product names and service plan identifiers for licensing</a> table lists as Office 365 E5.</p>
+        <div class="table-scroll">
+          <table>
+            <caption>Fields on each object the script emits</caption>
+            <colgroup>
+              <col class="col-name">
+              <col class="col-source">
+              <col class="col-read">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">Column</th>
+                <th scope="col">Source</th>
+                <th scope="col">How to read it</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">UserPrincipalName</th>
+                <td><code>Get-MgUser</code> <code>UserPrincipalName</code></td>
+                <td>Sign-in name of the account.</td>
+              </tr>
+              <tr>
+                <th scope="row">AccountEnabled</th>
+                <td><code>Get-MgUser</code> <code>AccountEnabled</code></td>
+                <td>False means the account is disabled. Disabled accounts stay on the list even after a recent sign-in.</td>
+              </tr>
+              <tr>
+                <th scope="row">Skus</th>
+                <td>Each assigned <code>SkuId</code>, replaced with <code>SkuPartNumber</code> from <code>Get-MgSubscribedSku</code>, joined with <code>;</code></td>
+                <td>Product part numbers for that user. An empty slot between semicolons means that <code>SkuId</code> was not in the subscribed-SKU list when the map was built.</td>
+              </tr>
+              <tr>
+                <th scope="row">LastSignIn</th>
+                <td><code>SignInActivity.LastSignInDateTime</code></td>
+                <td>Last interactive sign-in attempt, successful or not. Microsoft documents the timestamp as UTC. Blank when Graph returned no value.</td>
+              </tr>
+              <tr>
+                <th scope="row">DaysIdle</th>
+                <td>Calculated by the script</td>
+                <td>Whole days between <code>LastSignIn</code> and the clock on the machine running the script. PowerShell’s <code>[int]</code> cast rounds to the nearest whole number. Blank when <code>LastSignIn</code> is blank. Blank is not zero.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="requirements">
+        <p class="index">03 — Requirements</p>
+        <h2>Requirements</h2>
+        <dl class="spec">
+          <div>
+            <dt>Shell</dt>
+            <dd>Windows PowerShell 5.1 or PowerShell 7.</dd>
+          </div>
+          <div>
+            <dt>Modules</dt>
+            <dd><code>Microsoft.Graph.Users</code> provides <code>Get-MgUser</code>. <code>Microsoft.Graph.Identity.DirectoryManagement</code> provides <code>Get-MgSubscribedSku</code>. Installing them also installs <code>Microsoft.Graph.Authentication</code>, which provides <code>Connect-MgGraph</code>.</dd>
+          </div>
+          <div>
+            <dt>Connection</dt>
+            <dd>Connect before you run the script. It uses the Microsoft Graph session already open, and it does not take a tenant id. The scopes below target the global service. A national cloud needs the matching environment on <code>Connect-MgGraph</code>.</dd>
+          </div>
+          <div>
+            <dt>Permissions</dt>
+            <dd>Least privilege is <code>User.Read.All</code>, <code>LicenseAssignment.Read.All</code>, and <code>AuditLog.Read.All</code>. <code>Organization.Read.All</code> can also read the subscribed-SKU list; Microsoft lists it as a higher-privileged alternative to <code>LicenseAssignment.Read.All</code>. The first sign-in may ask an administrator to consent to these reads for the Microsoft Graph Command Line Tools application. None of the three scopes writes data.</dd>
+          </div>
+          <div>
+            <dt>Directory</dt>
+            <dd>Use a member account that can read users and sign-in reports. Global Reader can, and it cannot change licences. Guest accounts cannot list users.</dd>
+          </div>
+          <div>
+            <dt>Sign-in data</dt>
+            <dd>Microsoft returns <code>signInActivity</code> when the tenant has Microsoft Entra ID P1 or P2 and the app has <code>AuditLog.Read.All</code>. Graph omits the property unless the request selects it. The script selects it. <code>AuditLog.Read.All</code> is broader than this script’s use of it: the script reads each user’s sign-in activity property, licence assignments, and the tenant SKU list. It does not download the audit log.</dd>
+          </div>
+        </dl>
+        <figure>
+          <figcaption>Install the two modules</figcaption>
+          <pre><code>Install-Module Microsoft.Graph.Users, Microsoft.Graph.Identity.DirectoryManagement -Scope CurrentUser</code></pre>
+        </figure>
+        <p>Skip the install when those modules are already present. If PowerShell asks you to trust PSGallery, that prompt is about the module source.</p>
+      </section>
+
+      <section id="script">
+        <p class="index">04 — Script</p>
+        <h2>Script</h2>
+        <p>This is the whole file. <code>-IdleDays</code> is an integer and defaults to 60. <code>.\Get-IdleLicences.ps1 -IdleDays 90</code> uses a 90-day cutoff. The same text is stored as <a href="Get-IdleLicences.ps1">Get-IdleLicences.ps1</a>.</p>
+        <figure>
+          <figcaption class="code-bar">
+            <a href="Get-IdleLicences.ps1">Get-IdleLicences.ps1</a>
+            <button type="button" id="copy-script">Copy script</button>
+            <span id="copy-status" class="visually-hidden" role="status"></span>
+          </figcaption>
+          <pre><code id="audit-script" spellcheck="false">param([int]$IdleDays = 60)
+
+# Map SKU IDs to readable part numbers
+$skuMap = @{}
+Get-MgSubscribedSku | ForEach-Object { $skuMap[$_.SkuId] = $_.SkuPartNumber }
+
+$cutoff = (Get-Date).AddDays(-$IdleDays)
+
+Get-MgUser -All -Property "UserPrincipalName,AccountEnabled,AssignedLicenses,SignInActivity" |
+  Where-Object { $_.AssignedLicenses.Count -gt 0 } |
+  ForEach-Object {
+    $last = $_.SignInActivity.LastSignInDateTime
+    if (-not $_.AccountEnabled -or -not $last -or $last -lt $cutoff) {
+      [pscustomobject]@{
+        UserPrincipalName = $_.UserPrincipalName
+        AccountEnabled    = $_.AccountEnabled
+        Skus              = ($_.AssignedLicenses.SkuId | ForEach-Object { $skuMap[$_] }) -join ';'
+        LastSignIn        = $last
+        DaysIdle          = if ($last) { [int]((Get-Date) - $last).TotalDays } else { $null }
+      }
+    }
+  }
+</code></pre>
+        </figure>
+        <p>On Windows PowerShell 5.1, <code>Export-Csv</code> defaults to ASCII and will damage non-ASCII sign-in names. <code>-Encoding utf8</code> on 5.1 writes UTF-8 with a BOM, which Excel can open. PowerShell 7 already defaults to UTF-8, and <code>-Encoding utf8BOM</code> is the switch Excel on Windows needs.</p>
+        <figure>
+          <figcaption>Connect, run, and save a CSV</figcaption>
+          <pre><code>Connect-MgGraph -Scopes User.Read.All, LicenseAssignment.Read.All, AuditLog.Read.All
+
+# PowerShell 7
+.\Get-IdleLicences.ps1 -IdleDays 60 | Export-Csv .\idle-licences.csv -NoTypeInformation -Encoding utf8BOM
+
+# Windows PowerShell 5.1
+.\Get-IdleLicences.ps1 -IdleDays 60 | Export-Csv .\idle-licences.csv -NoTypeInformation -Encoding utf8</code></pre>
+        </figure>
+      </section>
+
+      <section id="why-idle">
+        <p class="index">05 — Causes</p>
+        <h2>Why licences go idle</h2>
+        <p>The filter is aimed at assignments that outlive the person or the work. Typical cases:</p>
+        <ul>
+          <li>Someone left, the account was disabled, and the licence stayed assigned.</li>
+          <li>Someone changed role, and the previous product was never removed.</li>
+          <li>An account was licensed and nobody has signed in to it.</li>
+          <li>A shared mailbox, kiosk, or integration account is still licensed after the project ended.</li>
+          <li>An add-on assigned for a piece of work is still there after the work stopped.</li>
+          <li>Someone is on leave longer than the window, so the account is quiet on purpose.</li>
+        </ul>
+        <p>The report cannot tell those cases apart. A row is a candidate for review, not a seat to delete.</p>
+      </section>
+
+      <section id="monthly">
+        <p class="index">06 — Routine</p>
+        <h2>Monthly review</h2>
+        <ol>
+          <li>Connect with the three read scopes shown in the script section. Check that the consent prompt is only those reads.</li>
+          <li>Run the script with the idle window your organisation uses. Start at 60 days if you do not already have one.</li>
+          <li>Export a CSV with the month in the name, and with the encoding from the script section, so names survive Excel. Keep the file with your other staff reports.</li>
+          <li>If <code>LastSignIn</code> is blank on every row, stop. That is a permissions or Entra ID P1/P2 problem, not a list of unused licences.</li>
+          <li>Split the remaining rows into disabled accounts, blank last sign-in, and enabled accounts past the window.</li>
+          <li>Match disabled accounts to the leaver process. Ask a manager about enabled accounts. Set aside shared mailboxes, service accounts, break-glass accounts, and people on agreed leave.</li>
+          <li>Remove only the licences someone has confirmed. Do that in the Microsoft 365 admin center or your existing change process. This script does not do it.</li>
+          <li>Next month, run the tally below and compare the counts with the previous file.</li>
+        </ol>
+        <p><code>Count</code> here is how many reported users have that part number. It is not how many seats the tenant owns. A user with two products counts once for each. Empty slots, where a <code>SkuId</code> was not in the map, are left out of this tally. They still show on the user row.</p>
+        <figure>
+          <figcaption>Users per part number, among rows the report returned</figcaption>
+          <pre><code>.\Get-IdleLicences.ps1 | ForEach-Object {
+  $_.Skus -split ';' | Where-Object { $_ }
+} | Group-Object | Sort-Object Count -Descending | Select-Object Count, Name</code></pre>
+        </figure>
+      </section>
+
+      <section id="reading-results" class="caution">
+        <p class="index">07 — Care</p>
+        <h2>Reading the results safely</h2>
+        <ul>
+          <li>A file where every <code>LastSignIn</code> is blank means Graph did not return sign-in activity. Microsoft requires Microsoft Entra ID P1 or P2 and <code>AuditLog.Read.All</code> before that property is filled in. The script then lists every licensed user, because a missing timestamp matches the filter. Do not reclaim licences from that file.</li>
+          <li><a href="https://learn.microsoft.com/en-us/graph/api/resources/signinactivity">lastSignInDateTime</a> is the last interactive attempt, and Microsoft includes unsuccessful attempts. A recent failed sign-in makes an unused account look active. The property Microsoft points to for actual access is <code>lastSuccessfulSignInDateTime</code>. This script does not read it. Non-interactive sign-ins are a separate timestamp, also unread here, so a mailbox that only authenticates in the background can look idle while it is in use.</li>
+          <li>Disabled accounts are mixed in with quiet enabled accounts. Filter on <code>AccountEnabled</code> before you treat the list as one kind of problem.</li>
+          <li>A blank <code>LastSignIn</code> on an otherwise healthy report means this script received no interactive-attempt timestamp for that user. Microsoft’s <code>lastSuccessfulSignInDateTime</code> history goes back to April 2020, and <code>lastNonInteractiveSignInDateTime</code> goes back to May 2020. This script reads neither, so a blank cell is not proof the person never worked.</li>
+          <li><code>DaysIdle</code> is rounded to the nearest whole number on the machine that ran the script, from that machine’s clock. A sign-in earlier the same day can show as 0. A blank <code>DaysIdle</code> means there was no timestamp, not that the count is zero. A wrong system clock shifts the figure. Use <code>LastSignIn</code> when you need the raw time.</li>
+          <li><code>Skus</code> can contain an empty slot when a <code>SkuId</code> was not in the subscribed-SKU map. Translate part numbers with Microsoft’s <a href="https://learn.microsoft.com/en-us/entra/identity/users/licensing-service-plan-reference">product-name table</a> before you decide which product you would be removing.</li>
+          <li>Shared mailboxes, service accounts, break-glass accounts, and people on agreed leave often look idle and are not reclaim candidates. Confirm the row with the owner of that account.</li>
+          <li>The CSV is a list of staff sign-in names and sign-in times. Store it the way you store other staff reports. Removing a licence is a later change, outside this script.</li>
+        </ul>
+      </section>
+
+      <section id="further-reading">
+        <p class="index">08 — References</p>
+        <h2>Further reading</h2>
+        <p>Use the report with the licensing guide, then check the Graph references when a column is unclear.</p>
+        <ul class="resources">
+          <li>
+            <a href="https://techworldsolution.in/blog/reduce-microsoft-licensing-costs-2026">Guide to reducing Microsoft 365 licensing costs</a>
+            <p>Published by TechWorld Solution.</p>
+          </li>
+          <li>
+            <a href="https://techworldsolution.in/services/microsoft-365">Microsoft 365 licensing and management</a>
+            <p>Published by TechWorld Solution.</p>
+          </li>
+          <li>
+            <a href="https://techworldsolution.in">TechWorld Solution</a>
+            <p>TechWorld Solution is a Microsoft CSP Partner, with ISO 27001, ISO 9001, and CMMI Level 5, and is partnered with and certified across Microsoft, Google, Zoho, and AWS.</p>
+          </li>
+          <li>
+            <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.identity.directorymanagement/get-mgsubscribedsku">Microsoft Learn: Get-MgSubscribedSku</a>
+            <p>Cmdlet reference for the command that builds the part-number map, in the Microsoft.Graph.Identity.DirectoryManagement module.</p>
+          </li>
+          <li>
+            <a href="https://learn.microsoft.com/en-us/graph/api/resources/signinactivity">Microsoft Learn: signInActivity resource</a>
+            <p>Definition of the sign-in timestamps, including Microsoft’s note that lastSignInDateTime records unsuccessful interactive attempts as well as successful ones.</p>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><a href="Get-IdleLicences.ps1">Get-IdleLicences.ps1</a> and this page are released under the MIT Licence. The licence text is in the <a href="README.md">README</a>.</p>
+      <p>Repository: <a href="https://github.com/atanderG/atanderG.github.io">atanderG/atanderG.github.io</a></p>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var button = document.getElementById("copy-script");
+      var source = document.getElementById("audit-script");
+      var status = document.getElementById("copy-status");
+      var timer = 0;
+      if (!button || !source || !status) {
+        return;
+      }
+      button.addEventListener("click", function () {
+        var text = source.textContent;
+        var finish = function (label) {
+          button.textContent = label;
+          status.textContent = label;
+          window.clearTimeout(timer);
+          timer = window.setTimeout(function () {
+            button.textContent = "Copy script";
+            status.textContent = "";
+          }, 2000);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(function () {
+            finish("Copied");
+          }, function () {
+            finish("Select the script to copy");
+          });
+        } else {
+          finish("Select the script to copy");
+        }
+      });
+    }());
+  </script>
+</body>
+</html>
