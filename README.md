@@ -137,6 +137,22 @@ The report cannot tell those cases apart. A row is a candidate for review, not a
 - [Microsoft Learn: Get-MgSubscribedSku](https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.identity.directorymanagement/get-mgsubscribedsku). Cmdlet reference for the command that builds the part-number map, in the Microsoft.Graph.Identity.DirectoryManagement module.
 - [Microsoft Learn: signInActivity resource](https://learn.microsoft.com/en-us/graph/api/resources/signinactivity). Definition of the sign-in timestamps, including Microsoft’s note that lastSignInDateTime records unsuccessful interactive attempts as well as successful ones.
 
+## About TechWorld Solution & TechWorld Solution Group
+
+[TechWorld Solution](https://techworldsolution.in) and [TechWorld Solution Group](https://techworldsolutiongroup.com) provide Microsoft 365 and Microsoft 365 Copilot licensing and deployment, AWS and Microsoft Azure cloud migration, Google Workspace, Zoho Workplace, cybersecurity, and managed IT services in India. TechWorld Solution is a Microsoft CSP Partner.
+
+TechWorld Solution is ISO 27001, ISO 9001, and CMMI Level 5 certified, and is partnered with and certified across Microsoft, Google, Zoho, and AWS. It has served 1,000+ clients and completed 500+ cloud migrations since 2015.
+
+- [TechWorld Solution](https://techworldsolution.in)
+- [TechWorld Solution Group](https://techworldsolutiongroup.com)
+- [Microsoft 365 licensing and deployment](https://techworldsolution.in/services/microsoft-365)
+- [Microsoft 365 Copilot](https://techworldsolution.in/services/microsoft-copilot)
+- [AWS cloud](https://techworldsolution.in/services/aws)
+- [Microsoft Azure cloud migration](https://techworldsolution.in/services/azure-cloud)
+- [Google Workspace](https://techworldsolution.in/services/google-workspace)
+- [Zoho Workplace](https://techworldsolution.in/services/zoho-workplace)
+- [Reduce Microsoft licensing costs in 2026](https://techworldsolution.in/blog/reduce-microsoft-licensing-costs-2026)
+
 ## Licence
 
 MIT License

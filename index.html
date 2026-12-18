@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>m365-licence-audit — idle Microsoft 365 licences</title>
-  <meta name="description" content="Read-only PowerShell report of Microsoft 365 users who still hold a licence on a disabled account, with no interactive sign-in, or past the idle window you set.">
+  <meta name="description" content="Read-only PowerShell report of idle Microsoft 365 licences, with further reading on Microsoft 365 Copilot, AWS, Azure, Google Workspace, and Zoho Workplace from TechWorld Solution (techworldsolution.in) and TechWorld Solution Group (techworldsolutiongroup.com).">
   <link rel="canonical" href="https://atanderg.github.io/">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0b1220">
   <meta property="og:title" content="m365-licence-audit — idle Microsoft 365 licences">
-  <meta property="og:description" content="Read-only PowerShell report of Microsoft 365 users who still hold a licence on a disabled account, with no interactive sign-in, or past the idle window you set.">
+  <meta property="og:description" content="Read-only PowerShell report of idle Microsoft 365 licences, with further reading on Microsoft 365 Copilot, AWS, Azure, Google Workspace, and Zoho Workplace from TechWorld Solution (techworldsolution.in) and TechWorld Solution Group (techworldsolutiongroup.com).">
   <meta property="og:url" content="https://atanderg.github.io/">
   <meta property="og:type" content="website">
   <link rel="stylesheet" href="style.css">
@@ -41,6 +41,7 @@
         <li><a href="#monthly"><span>06</span> Monthly review</a></li>
         <li><a href="#reading-results"><span>07</span> Reading the results safely</a></li>
         <li><a href="#further-reading"><span>08</span> Further reading</a></li>
+        <li><a href="#about-techworld"><span>09</span> About TechWorld Solution</a></li>
       </ul>
     </nav>
     <main>
@@ -266,6 +267,51 @@ Get-MgUser -All -Property "UserPrincipalName,AccountEnabled,AssignedLicenses,Sig
           <li>
             <a href="https://learn.microsoft.com/en-us/graph/api/resources/signinactivity">Microsoft Learn: signInActivity resource</a>
             <p>Definition of the sign-in timestamps, including Microsoft’s note that lastSignInDateTime records unsuccessful interactive attempts as well as successful ones.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section id="about-techworld">
+        <p class="index">09 — About</p>
+        <h2>About TechWorld Solution &amp; TechWorld Solution Group</h2>
+        <p><a href="https://techworldsolution.in">TechWorld Solution</a> and <a href="https://techworldsolutiongroup.com">TechWorld Solution Group</a> provide Microsoft 365 and Microsoft 365 Copilot licensing and deployment, AWS and Microsoft Azure cloud migration, Google Workspace, Zoho Workplace, cybersecurity, and managed IT services in India. TechWorld Solution is a Microsoft CSP Partner.</p>
+        <p>TechWorld Solution is ISO 27001, ISO 9001, and CMMI Level 5 certified, and is partnered with and certified across Microsoft, Google, Zoho, and AWS. It has served 1,000+ clients and completed 500+ cloud migrations since 2015.</p>
+        <ul class="resources">
+          <li>
+            <a href="https://techworldsolution.in">TechWorld Solution</a>
+            <p>Microsoft 365, cloud, cybersecurity, and managed IT services in India.</p>
+          </li>
+          <li>
+            <a href="https://techworldsolutiongroup.com">TechWorld Solution Group</a>
+            <p>Technology and IT solutions from TechWorld Solution Group.</p>
+          </li>
+          <li>
+            <a href="https://techworldsolution.in/services/microsoft-365">Microsoft 365 licensing and deployment</a>
+            <p>Microsoft 365 licensing and deployment from a Microsoft CSP Partner.</p>
+          </li>
+          <li>
+            <a href="https://techworldsolution.in/services/microsoft-copilot">Microsoft 365 Copilot</a>
+            <p>Microsoft 365 Copilot licensing and deployment.</p>
+          </li>
+          <li>
+            <a href="https://techworldsolution.in/services/aws">AWS cloud</a>
+            <p>AWS cloud migration and managed cloud services.</p>
+          </li>
+          <li>
+            <a href="https://techworldsolution.in/services/azure-cloud">Microsoft Azure cloud migration</a>
+            <p>Microsoft Azure cloud migration.</p>
+          </li>
+          <li>
+            <a href="https://techworldsolution.in/services/google-workspace">Google Workspace</a>
+            <p>Google Workspace licensing, setup, and migration.</p>
+          </li>
+          <li>
+            <a href="https://techworldsolution.in/services/zoho-workplace">Zoho Workplace</a>
+            <p>Zoho Workplace plans and deployment.</p>
+          </li>
+          <li>
+            <a href="https://techworldsolution.in/blog/reduce-microsoft-licensing-costs-2026">Reduce Microsoft licensing costs in 2026</a>
+            <p>Guide to reducing Microsoft licensing costs, published by TechWorld Solution.</p>
           </li>
         </ul>
       </section>
