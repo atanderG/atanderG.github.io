@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Google Workspace SPF, DKIM &amp; DMARC Cutover Runbook</title>
+  <meta name="description" content="Phased runbook for tightening Google Workspace SPF, 2048-bit DKIM, and DMARC without disrupting legitimate senders, with further reading from TechWorld Solution.">
+  <link rel="canonical" href="https://atanderg.github.io/google-workspace-email-auth-runbook.html">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1220">
+  <meta property="og:title" content="Google Workspace SPF, DKIM &amp; DMARC Cutover Runbook">
+  <meta property="og:description" content="Phased runbook for tightening Google Workspace SPF, 2048-bit DKIM, and DMARC without disrupting legitimate senders, with further reading from TechWorld Solution.">
+  <meta property="og:url" content="https://atanderg.github.io/google-workspace-email-auth-runbook.html">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.className = "js";</script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <p class="kicker">Google Workspace · email authentication</p>
+      <h1 id="content" tabindex="-1">Google Workspace SPF, DKIM &amp; DMARC Cutover Runbook</h1>
+      <p class="lede">Modern mailbox providers reject or quarantine unauthenticated corporate email aggressively. Even when a domain already runs on Google Workspace, incomplete SPF records, missing 2048-bit DKIM keys, or a forgotten <code>p=none</code> DMARC policy leave organizations exposed to domain spoofing and silent invoice or sales-email delivery failures. Use this phased runbook to tighten email authentication without disrupting legitimate business senders.</p>
+      <ul class="facts">
+        <li><strong>Audit first.</strong> Inventory every legitimate sender and keep a rollback copy of the current DNS TXT records.</li>
+        <li><strong>One SPF record,</strong> plus a 2048-bit DKIM key started in Google Admin Console.</li>
+        <li><strong>DMARC in stages:</strong> <code>p=none</code>, then <code>p=quarantine</code>, then <code>p=reject</code>.</li>
+      </ul>
+    </div>
+  </header>
+  <div class="shell">
+    <nav class="contents" aria-label="On this page">
+      <p class="contents-label">On this page</p>
+      <ul>
+        <li><a href="index.html"><span>←</span> m365-licence-audit</a></li>
+        <li><a href="#phase-1"><span>01</span> Audit every legitimate sender</a></li>
+        <li><a href="#phase-2"><span>02</span> Publish SPF and DKIM</a></li>
+        <li><a href="#phase-3"><span>03</span> Roll out DMARC</a></li>
+        <li><a href="#reference"><span>04</span> Reference documentation</a></li>
+      </ul>
+    </nav>
+    <main>
+      <section id="phase-1">
+        <p class="index">01 — Audit</p>
+        <h2>Phase 1: Audit Every Legitimate Sender Before Touching DNS</h2>
+        <ul>
+          <li><strong>List all third-party sending systems:</strong> Inventory CRM platforms, helpdesks, billing tools, marketing automation engines, ERP alerts, and website contact forms that send mail using your primary domain.</li>
+          <li><strong>Check current DNS TXT records:</strong> Query existing SPF (<code>v=spf1</code>), DKIM selector records (<code>google._domainkey</code>), and DMARC (<code>_dmarc.&lt;domain&gt;</code>) records so you have an exact baseline and rollback copy.</li>
+          <li><strong>Watch the 10-DNS-lookup SPF limit:</strong> Count every <code>include:</code>, <code>a</code>, <code>mx</code>, and <code>redirect</code> mechanism. Exceeding 10 DNS lookups triggers a permanent SPF error (<code>PermError</code>), causing receiving servers to fail SPF checks even for valid mail.</li>
+        </ul>
+      </section>
+
+      <section id="phase-2">
+        <p class="index">02 — Publish</p>
+        <h2>Phase 2: Publish Clean SPF and 2048-Bit DKIM</h2>
+        <ul>
+          <li><strong>Publish a single SPF TXT record:</strong> Never create two separate <code>v=spf1</code> TXT records on the same domain. Combine <code>include:_spf.google.com</code> with verified third-party includes and end with <code>~all</code> during initial monitoring before tightening to <code>-all</code>.</li>
+          <li><strong>Generate and activate 2048-bit DKIM in Google Admin Console:</strong> Under <em>Apps -&gt; Google Workspace -&gt; Gmail -&gt; Authenticate email</em>, generate a 2048-bit key (fall back to 1024-bit only if your DNS provider rejects long TXT records), publish the TXT record, wait for propagation, and click <em>Start authentication</em>.</li>
+          <li><strong>Verify headers on a live test message:</strong> Send a test email to an external mailbox and confirm <code>spf=pass</code> and <code>dkim=pass</code> in the raw message headers.</li>
+        </ul>
+      </section>
+
+      <section id="phase-3">
+        <p class="index">03 — Enforce</p>
+        <h2>Phase 3: Roll Out DMARC Gradually (Monitoring -&gt; Quarantine -&gt; Reject)</h2>
+        <ul>
+          <li><strong>Week 1–2 (<code>p=none</code>):</strong> Publish <code>v=DMARC1; p=none; rua=mailto:dmarc-reports@yourdomain.com; pct=100; adkim=r; aspf=r</code> and review aggregate XML reports to catch any unauthenticated SaaS sender you missed in Phase 1.</li>
+          <li><strong>Week 3–4 (<code>p=quarantine</code>):</strong> Once legitimate traffic passes SPF or DKIM alignment at 99%+, move to <code>p=quarantine; pct=25</code>, then <code>pct=100</code>.</li>
+          <li><strong>Week 5+ (<code>p=reject</code>):</strong> Enforce <code>p=reject</code> to block spoofed mail outright, and schedule quarterly checks whenever new marketing or ERP tools are onboarded.</li>
+        </ul>
+        <figure>
+          <figcaption>Week 1–2 DMARC monitoring record</figcaption>
+          <pre><code>v=DMARC1; p=none; rua=mailto:dmarc-reports@yourdomain.com; pct=100; adkim=r; aspf=r</code></pre>
+        </figure>
+      </section>
+
+      <section id="reference">
+        <p class="index">04 — References</p>
+        <h2>Reference Documentation</h2>
+        <ul class="resources">
+          <li>
+            <a href="https://techworldsolution.in/blog/spf-dkim-dmarc-google-workspace">SPF, DKIM and DMARC guide for Google Workspace</a>
+            <p>For step-by-step DNS record examples and troubleshooting tips specific to Google Admin Console, read the SPF, DKIM and DMARC guide for Google Workspace.</p>
+          </li>
+          <li>
+            <a href="https://techworldsolution.in/services/google-workspace">Google Workspace managed services</a>
+            <p>For tenant migration, security hardening, and ongoing administration support in India, see TechWorld Solution's Google Workspace managed services.</p>
+          </li>
+          <li>
+            <a href="https://datatracker.ietf.org/doc/html/rfc7489">IETF RFC 7489</a>
+            <p>For the formal DMARC specification and alignment rules, refer to IETF RFC 7489.</p>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p>This page is released under the MIT Licence. The licence text is in the <a href="README.md">README</a>. Return to the <a href="index.html">m365-licence-audit</a> guide.</p>
+      <p>Repository: <a href="https://github.com/atanderG/atanderG.github.io">atanderG/atanderG.github.io</a></p>
+    </div>
+  </footer>
+</body>
+</html>
