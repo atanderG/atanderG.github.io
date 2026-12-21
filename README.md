@@ -4,7 +4,7 @@ Read-only PowerShell report of Microsoft 365 users who still hold a licence when
 
 The script prints one object per matching user to the pipeline. It does not create a file, and it does not add, remove, or change a licence or an account.
 
-The guide is published at <https://atanderg.github.io/>. GitHub Pages serves this repository from the root: `index.html` is the page, `google-workspace-email-auth-runbook.html` is the [Google Workspace SPF, DKIM & DMARC Cutover Runbook](google-workspace-email-auth-runbook.html), `style.css` is the stylesheet, and `.nojekyll` tells GitHub Pages to serve those files as they are, without a Jekyll build.
+The guide is published at <https://atanderg.github.io/>. GitHub Pages serves this repository from the root: `index.html` is the page, `google-workspace-email-auth-runbook.html` is the [Google Workspace SPF, DKIM & DMARC Cutover Runbook](google-workspace-email-auth-runbook.html), `microsoft-security-entra-hardening.html` is the [Microsoft Entra ID & Defender Hardening Baseline for Mid-Market Tenants (2026 Field Checklist)](microsoft-security-entra-hardening.html), `office-365-tenant-cutover-checklist.html` is the [Low-Downtime Office 365 & Exchange Online Cutover Checklist (2026 Runbook)](office-365-tenant-cutover-checklist.html), `style.css` is the stylesheet, and `.nojekyll` tells GitHub Pages to serve those files as they are, without a Jekyll build.
 
 ## What it reports
 
@@ -132,6 +132,8 @@ The report cannot tell those cases apart. A row is a candidate for review, not a
 ## Further reading
 
 - [Google Workspace SPF, DKIM & DMARC Cutover Runbook](google-workspace-email-auth-runbook.html). Phased runbook for tightening SPF, 2048-bit DKIM, and DMARC on a Google Workspace domain.
+- [Microsoft Entra ID & Defender Hardening Baseline for Mid-Market Tenants (2026 Field Checklist)](microsoft-security-entra-hardening.html). Field checklist for locking down Microsoft Entra ID, Conditional Access, and Defender defaults on mid-market Microsoft 365 tenants.
+- [Low-Downtime Office 365 & Exchange Online Cutover Checklist (2026 Runbook)](office-365-tenant-cutover-checklist.html). Pre-flight, cutover, and hypercare checklist for moving mailboxes, SharePoint, OneDrive, and Teams into Microsoft 365.
 - [Guide to reducing Microsoft 365 licensing costs](https://techworldsolution.in/blog/reduce-microsoft-licensing-costs-2026). Published by TechWorld Solution.
 - [Microsoft 365 licensing and management](https://techworldsolution.in/services/microsoft-365). Published by TechWorld Solution.
 - [TechWorld Solution](https://techworldsolution.in). TechWorld Solution is a Microsoft CSP Partner, with ISO 27001, ISO 9001, and CMMI Level 5, and is partnered with and certified across Microsoft, Google, Zoho, and AWS.

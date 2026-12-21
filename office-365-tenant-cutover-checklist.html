@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Low-Downtime Office 365 &amp; Exchange Online Cutover Checklist (2026 Runbook)</title>
+  <meta name="description" content="Pre-flight, cutover, and hypercare checklist for moving mailboxes, SharePoint, OneDrive, and Teams into Microsoft 365, with further reading from TechWorld Solution.">
+  <link rel="canonical" href="https://atanderg.github.io/office-365-tenant-cutover-checklist.html">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1220">
+  <meta property="og:title" content="Low-Downtime Office 365 &amp; Exchange Online Cutover Checklist (2026 Runbook)">
+  <meta property="og:description" content="Pre-flight, cutover, and hypercare checklist for moving mailboxes, SharePoint, OneDrive, and Teams into Microsoft 365, with further reading from TechWorld Solution.">
+  <meta property="og:url" content="https://atanderg.github.io/office-365-tenant-cutover-checklist.html">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.className = "js";</script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <p class="kicker">Microsoft 365 · tenant cutover</p>
+      <h1 id="content" tabindex="-1">Low-Downtime Office 365 &amp; Exchange Online Cutover Checklist (2026 Runbook)</h1>
+      <p class="lede">Moving mailboxes, SharePoint libraries, OneDrive accounts, and Teams channels into Microsoft 365 rarely fails because of data volume—it fails because of overlooked DNS TTLs, throttling limits, legacy Outlook profiles, and missing license assignments on cutover weekend. This concise runbook summarizes the pre-flight, cutover, and hypercare controls aligned with <a href="https://learn.microsoft.com/en-us/exchange/mailbox-migration/mailbox-migration">Microsoft’s Exchange Online mailbox migration guidance</a> and <a href="https://learn.microsoft.com/en-us/microsoft-365/enterprise/microsoft-365-tenant-to-tenant-migrations">Microsoft 365 tenant-to-tenant migration architecture</a>.</p>
+      <ul class="facts">
+        <li><strong>Inventory first.</strong> Account for user mailboxes, shared mailboxes, resources, groups, and public folders before seeding.</li>
+        <li><strong>Lower DNS TTLs</strong> on MX, Autodiscover, SPF, DKIM, and DMARC to 300 seconds at least 72 hours before cutover.</li>
+        <li><strong>Five-day hypercare</strong> to verify Outlook profiles, mobile sign-ins, calendar delegates, and Teams federation.</li>
+      </ul>
+    </div>
+  </header>
+  <div class="shell">
+    <nav class="contents" aria-label="On this page">
+      <p class="contents-label">On this page</p>
+      <ul>
+        <li><a href="index.html"><span>←</span> m365-licence-audit</a></li>
+        <li><a href="#inventory"><span>01</span> Inventory &amp; licensing</a></li>
+        <li><a href="#prestage"><span>02</span> Pre-stage sync</a></li>
+        <li><a href="#cutover"><span>03</span> Cutover &amp; hypercare</a></li>
+        <li><a href="#reference"><span>04</span> Reference documentation</a></li>
+      </ul>
+    </nav>
+    <main>
+      <section id="inventory">
+        <p class="index">01 — Inventory</p>
+        <h2>Pre-Migration Inventory &amp; Licensing Readiness (T-14 to T-7 Days)</h2>
+        <ul>
+          <li><strong>Audit all mailbox objects:</strong> Account for user mailboxes, shared mailboxes, room/equipment resources, distribution lists, mail-enabled security groups, and public folders.</li>
+          <li><strong>Identify oversize mailboxes and archives:</strong> Any mailbox approaching 50 GB (E1/Business Basic/Standard) or 100 GB (E3/E5) requires In-Place Archiving enabled before initial sync.</li>
+          <li><strong>Confirm license mapping before seeding:</strong> Validate <a href="https://techworldsolution.in/services/microsoft-365">Microsoft 365 licensing and deployment</a> entitlements so every migrated user receives Exchange Online, SharePoint, OneDrive, and Defender for Office 365 plans prior to cutover.</li>
+          <li><strong>Lower DNS TTLs:</strong> Drop TTL values on MX, Autodiscover, SPF, DKIM, and DMARC records to 300 seconds at least 72 hours before cutover.</li>
+        </ul>
+      </section>
+
+      <section id="prestage">
+        <p class="index">02 — Pre-stage</p>
+        <h2>Pre-Stage Sync &amp; Authentication Prep (T-7 to T-1 Days)</h2>
+        <ul>
+          <li><strong>Run initial batch seeding</strong> for mail items older than 30 days to absorb Exchange Online EWS/MRS throttling limits well ahead of cutover night.</li>
+          <li><strong>Export and verify all third-party SMTP relays</strong> (ERP, CRM, printers, scanners, ticketing systems) that send mail using your domain.</li>
+          <li><strong>Pre-configure DKIM keys (2048-bit)</strong> in the target Microsoft 365 Defender portal so signing activates immediately upon MX cutover.</li>
+          <li><strong>Communicate clear Outlook/mobile re-authentication instructions</strong> and exact cutover windows to all departments.</li>
+        </ul>
+      </section>
+
+      <section id="cutover">
+        <p class="index">03 — Cutover</p>
+        <h2>Cutover Weekend &amp; Hypercare Verification (T-0 to T+5 Days)</h2>
+        <ul>
+          <li><strong>Freeze distribution group and permission changes</strong> on the source system 12 hours prior to final delta sync.</li>
+          <li><strong>Execute final delta sync,</strong> switch MX and Autodiscover records, publish updated SPF (<code>include:spf.protection.outlook.com</code>), and enable DKIM signing.</li>
+          <li><strong>Test inbound and outbound mail flow</strong> across external Gmail, Outlook.com, and partner domains, verifying DMARC alignment in message headers.</li>
+          <li><strong>Run a 5-day hypercare desk</strong> to verify Outlook desktop profiles, mobile ActiveSync/Outlook app sign-ins, calendar delegates, and Teams federation.</li>
+        </ul>
+        <figure>
+          <figcaption>Updated SPF include after MX cutover</figcaption>
+          <pre><code>include:spf.protection.outlook.com</code></pre>
+        </figure>
+        <p>For organizations planning staged, hybrid, or cross-tenant moves with strict business continuity SLAs, our <a href="https://techworldsolution.in/services/office-365-migration">Office 365 tenant migration services</a> detail the full discovery, wave-planning, and post-cutover governance workflow.</p>
+      </section>
+
+      <section id="reference">
+        <p class="index">04 — References</p>
+        <h2>Reference Documentation</h2>
+        <ul class="resources">
+          <li>
+            <a href="https://learn.microsoft.com/en-us/exchange/mailbox-migration/mailbox-migration">Microsoft’s Exchange Online mailbox migration guidance</a>
+            <p>For mailbox move methods, batching, and Exchange Online migration constraints, refer to Microsoft’s Exchange Online mailbox migration guidance.</p>
+          </li>
+          <li>
+            <a href="https://learn.microsoft.com/en-us/microsoft-365/enterprise/microsoft-365-tenant-to-tenant-migrations">Microsoft 365 tenant-to-tenant migration architecture</a>
+            <p>For cross-tenant mailbox, OneDrive, and collaboration migration architecture, refer to Microsoft 365 tenant-to-tenant migration architecture.</p>
+          </li>
+          <li>
+            <a href="https://techworldsolution.in/services/microsoft-365">Microsoft 365 licensing and deployment</a>
+            <p>For confirming Exchange Online, SharePoint, OneDrive, and Defender for Office 365 entitlements before seeding, see TechWorld Solution’s Microsoft 365 licensing and deployment page.</p>
+          </li>
+          <li>
+            <a href="https://techworldsolution.in/services/office-365-migration">Office 365 tenant migration services</a>
+            <p>For discovery, wave-planning, and post-cutover governance on staged, hybrid, or cross-tenant moves, see TechWorld Solution’s Office 365 tenant migration services.</p>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p>This page is released under the MIT Licence. The licence text is in the <a href="README.md">README</a>. Return to the <a href="index.html">m365-licence-audit</a> guide.</p>
+      <p>Repository: <a href="https://github.com/atanderG/atanderG.github.io">atanderG/atanderG.github.io</a></p>
+    </div>
+  </footer>
+</body>
+</html>
