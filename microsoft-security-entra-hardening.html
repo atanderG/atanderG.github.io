@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Microsoft Entra ID &amp; Defender Hardening Baseline for Mid-Market Tenants (2026 Field Checklist)</title>
+  <meta name="description" content="Field checklist for locking down Microsoft Entra ID, Conditional Access, and Defender defaults on mid-market Microsoft 365 tenants, with further reading from TechWorld Solution.">
+  <link rel="canonical" href="https://atanderg.github.io/microsoft-security-entra-hardening.html">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1220">
+  <meta property="og:title" content="Microsoft Entra ID &amp; Defender Hardening Baseline for Mid-Market Tenants (2026 Field Checklist)">
+  <meta property="og:description" content="Field checklist for locking down Microsoft Entra ID, Conditional Access, and Defender defaults on mid-market Microsoft 365 tenants, with further reading from TechWorld Solution.">
+  <meta property="og:url" content="https://atanderg.github.io/microsoft-security-entra-hardening.html">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.className = "js";</script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <p class="kicker">Microsoft Entra ID · Defender hardening</p>
+      <h1 id="content" tabindex="-1">Microsoft Entra ID &amp; Defender Hardening Baseline for Mid-Market Tenants (2026 Field Checklist)</h1>
+      <p class="lede">Default Microsoft 365 and Azure tenants prioritize smooth onboarding over strict identity defense. Before scaling Copilot, remote work, or hybrid cloud workloads, IT administrators should lock down identity, session, and endpoint defaults using a repeatable baseline aligned with the <a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview">Microsoft Entra Conditional Access documentation</a> and the <a href="https://www.cisecurity.org/benchmark/microsoft_365">CIS Microsoft 365 Foundations Benchmark</a>.</p>
+      <ul class="facts">
+        <li><strong>Phishing-resistant MFA</strong> for Global Administrators, Security Administrators, and Exchange/SharePoint Administrators.</li>
+        <li><strong>Block legacy authentication</strong> tenant-wide so password-spray attacks cannot bypass MFA.</li>
+        <li><strong>Two cloud-only break-glass accounts,</strong> excluded from Conditional Access and protected with hardware FIDO2 keys.</li>
+      </ul>
+    </div>
+  </header>
+  <div class="shell">
+    <nav class="contents" aria-label="On this page">
+      <p class="contents-label">On this page</p>
+      <ul>
+        <li><a href="index.html"><span>←</span> m365-licence-audit</a></li>
+        <li><a href="#identity"><span>01</span> Identity &amp; Conditional Access</a></li>
+        <li><a href="#licensing"><span>02</span> Licensing &amp; feature alignment</a></li>
+        <li><a href="#defender"><span>03</span> Defender &amp; Exchange Online</a></li>
+        <li><a href="#reference"><span>04</span> Reference documentation</a></li>
+      </ul>
+    </nav>
+    <main>
+      <section id="identity">
+        <p class="index">01 — Identity</p>
+        <h2>Identity &amp; Conditional Access Essentials</h2>
+        <ul>
+          <li><strong>Replace legacy per-user MFA</strong> with Conditional Access policies enforcing phishing-resistant authentication (FIDO2 security keys or Microsoft Authenticator passkeys) for all Global Administrators, Security Administrators, and Exchange/SharePoint Administrators.</li>
+          <li><strong>Block legacy authentication protocols</strong> (IMAP, POP3, SMTP AUTH, Exchange ActiveSync basic auth) tenant-wide so password-spray attacks cannot bypass MFA.</li>
+          <li><strong>Maintain two cloud-only break-glass accounts</strong> excluded from Conditional Access, protected with hardware FIDO2 keys stored in separate physical safes, and monitored with real-time Azure Monitor sign-in alerts.</li>
+          <li><strong>Restrict user consent to third-party OAuth apps</strong> so employees cannot silently grant external AI tools or SaaS connectors <code>Mail.Read</code> or <code>Files.Read.All</code> scopes without admin review.</li>
+        </ul>
+      </section>
+
+      <section id="licensing">
+        <p class="index">02 — Licensing</p>
+        <h2>Licensing &amp; Feature Alignment Check</h2>
+        <p>Many organizations pay for enterprise security capabilities they never activate—or attempt to deploy Conditional Access and Defender for Endpoint without checking entitlement boundaries first. Reviewing <a href="https://techworldsolution.in/services/microsoft-business-licensing">Microsoft Business licensing tiers</a> (such as Microsoft 365 Business Premium vs. E3/E5) before writing policy ensures Entra ID P1/P2, Intune device compliance, and Defender for Office 365 Safe Links/Safe Attachments are properly assigned to every licensed user and shared mailbox.</p>
+      </section>
+
+      <section id="defender">
+        <p class="index">03 — Defender</p>
+        <h2>Defender &amp; Exchange Online Protection Checks</h2>
+        <ul>
+          <li><strong>Enable Safe Links and Safe Attachments</strong> with Dynamic Delivery for all inbound mail and Teams messages.</li>
+          <li><strong>Verify SPF, DKIM (2048-bit), and DMARC</strong> (<code>p=quarantine</code> moving to <code>p=reject</code>) across every accepted domain, including parked domains.</li>
+          <li><strong>Turn on Unified Audit Logging</strong> with at least 180-day retention (or export to Microsoft Sentinel / SIEM) so incident responders have full sign-in and mailbox-rule telemetry.</li>
+          <li><strong>Enforce Intune device compliance</strong> as a Conditional Access grant control for corporate email and SharePoint downloads on unmanaged personal devices.</li>
+        </ul>
+        <p>For teams running structured tenant assessments across India and distributed offices, our engineering checklist for <a href="https://techworldsolution.in/services/microsoft-security">Microsoft 365 and Entra ID security hardening</a> outlines the full audit-to-remediation sequence.</p>
+      </section>
+
+      <section id="reference">
+        <p class="index">04 — References</p>
+        <h2>Reference Documentation</h2>
+        <ul class="resources">
+          <li>
+            <a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview">Microsoft Entra Conditional Access documentation</a>
+            <p>For Conditional Access policy design, grant controls, and session controls, refer to Microsoft’s Entra Conditional Access overview.</p>
+          </li>
+          <li>
+            <a href="https://www.cisecurity.org/benchmark/microsoft_365">CIS Microsoft 365 Foundations Benchmark</a>
+            <p>For a published control baseline covering Microsoft 365 identity, email, and collaboration settings, refer to the CIS Microsoft 365 Foundations Benchmark.</p>
+          </li>
+          <li>
+            <a href="https://techworldsolution.in/services/microsoft-business-licensing">Microsoft Business licensing tiers</a>
+            <p>For Microsoft 365 Business Premium vs. E3/E5 entitlement mapping before writing Conditional Access and Defender policy, see TechWorld Solution’s Microsoft Business licensing tiers.</p>
+          </li>
+          <li>
+            <a href="https://techworldsolution.in/services/microsoft-security">Microsoft 365 and Entra ID security hardening</a>
+            <p>For the full audit-to-remediation sequence used in structured tenant assessments, see TechWorld Solution’s Microsoft 365 and Entra ID security hardening checklist.</p>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p>This page is released under the MIT Licence. The licence text is in the <a href="README.md">README</a>. Return to the <a href="index.html">m365-licence-audit</a> guide.</p>
+      <p>Repository: <a href="https://github.com/atanderG/atanderG.github.io">atanderG/atanderG.github.io</a></p>
+    </div>
+  </footer>
+</body>
+</html>
